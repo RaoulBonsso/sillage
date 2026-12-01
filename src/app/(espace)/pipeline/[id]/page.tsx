@@ -6,14 +6,12 @@ import { Markdown } from "@/components/markdown";
 import { LIBELLES, transitionsPossibles } from "@/domaine/pipeline";
 import { expliquerScore } from "@/domaine/score";
 import { aujourdhui, exigerSession } from "@/lib/serveur";
+import { relancePreparee } from "@/store/modeles";
 import { changerEtape, noter } from "../../actions";
 import { Envoi } from "./envoi";
 import { Onglets } from "./onglets";
 import { FicheOfficielle } from "./fiche-officielle";
 import { Suspense } from "react";
-
-const RELANCE = (nom: string, objet: string) =>
-  `Bonjour${nom ? ` ${nom}` : ""},\n\nJe me permets de revenir vers vous au sujet de ma candidature en alternance (« ${objet} »).\n\nJe pense toujours pouvoir vous être utile rapidement, et vous présenter en 15 minutes la petite démonstration évoquée serait un plaisir.\n\nBien cordialement,\n${process.env.SILLAGE_EXPEDITEUR ?? ""}`;
 
 export default async function Fiche({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,6 +23,15 @@ export default async function Fiche({ params }: { params: Promise<{ id: string }
   const jour = aujourdhui();
   const relance = c.etape === "envoyee" || c.etape === "relancee";
   const peutEnvoyer = c.etape === "preparee" || relance;
+  const modeleRelance = relance
+    ? await relancePreparee(s.depot, {
+        relancesEnvoyees: c.relances,
+        contact: contact?.nom ?? "",
+        entreprise: e?.nom,
+        objetCandidature: c.dossier.email.objet,
+        signature: process.env.SILLAGE_EXPEDITEUR ?? "",
+      })
+    : null;
   const manuelles = transitionsPossibles(c.etape).filter((x) => x !== "relancee");
 
   return (
@@ -68,8 +75,8 @@ export default async function Fiche({ params }: { params: Promise<{ id: string }
                         <Envoi
                           id={c.id}
                           a={contact?.email ?? ""}
-                          objet={relance ? `Re: ${c.dossier.email.objet}` : c.dossier.email.objet}
-                          texte={relance ? RELANCE(contact?.nom ?? "", c.dossier.email.objet) : c.dossier.email.corps}
+                          objet={modeleRelance?.objet ?? c.dossier.email.objet}
+                          texte={modeleRelance?.corps ?? c.dossier.email.corps}
                           relance={relance}
                           avecCv={!!c.dossier.cv || !!(await s.depot.fichiers.lire("cv-principal.pdf"))}
                         />
