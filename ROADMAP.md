@@ -49,7 +49,7 @@ Une tâche = un commit utile. La routine quotidienne prend la première case non
   - [x] La fiche candidature préremplit la relance avec le modèle de l'étape
 - [ ] Statistiques : taux de réponse par secteur, ville, canal, jour d'envoi
   - [x] Règle pure `src/domaine/statistiques.ts` : taux de réponse par secteur, ville et jour d'envoi (le canal n'est pas encore enregistré, voir dernière sous-case)
-  - [ ] Page Statistiques (tableaux par dimension) alimentée par la règle
+  - [x] Page Statistiques (tableaux par dimension) alimentée par la règle
   - [ ] Enregistrer le canal d'envoi (e-mail, LinkedIn, formulaire…) puis l'ajouter aux statistiques
 
 ## v0.4 — réseau

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { BookOpen, Building2, KanbanSquare, Megaphone, Plug, Sun } from "lucide-react";
+import { BarChart3, BookOpen, Building2, KanbanSquare, Megaphone, Plug, Sun } from "lucide-react";
 
 export const LIENS = [
   { href: "/aujourdhui", label: "Aujourd'hui", icone: Sun },
@@ -11,6 +11,7 @@ export const LIENS = [
   { href: "/cibles", label: "Cibles", icone: Building2 },
   { href: "/linkedin", label: "LinkedIn", icone: Megaphone },
   { href: "/journal", label: "Journal", icone: BookOpen },
+  { href: "/statistiques", label: "Statistiques", icone: BarChart3 },
   { href: "/integrations", label: "Intégrations", icone: Plug },
 ];
 
