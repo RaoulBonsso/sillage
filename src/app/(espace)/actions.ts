@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { MODELES_PAR_DEFAUT, type LectureModeles } from "@/domaine/modeles";
 import { avancer } from "@/domaine/pipeline";
-import { ETAPES, type Etape } from "@/domaine/types";
+import { CANAUX, ETAPES, type Etape } from "@/domaine/types";
 import { envoyer } from "@/lib/courriel";
 import { emettre } from "@/lib/jeton";
 import { apercuImport, importer, type ResultatImport } from "@/store/importation";
@@ -15,12 +15,15 @@ import { COOKIE, exigerSession, secret } from "@/lib/serveur";
 
 const maintenant = () => new Date().toISOString();
 
-export async function changerEtape(id: string, etape: Etape, note = "") {
+/** Le champ « canal » du formulaire (marquer envoyée à la main) ; une valeur inconnue est ignorée. */
+export async function changerEtape(id: string, etape: Etape, note = "", form?: FormData) {
   const s = await exigerSession();
   if (!ETAPES.includes(etape)) throw new Error("Étape inconnue");
   const c = await s.depot.candidatures.lire(id);
   if (!c) throw new Error("Candidature introuvable");
-  await s.depot.candidatures.ecrire(avancer(c, etape, maintenant(), note, "humain"));
+  const saisi = form?.get("canal");
+  const canal = CANAUX.find((x) => x === saisi);
+  await s.depot.candidatures.ecrire(avancer(c, etape, maintenant(), note, "humain", undefined, canal));
   revalidatePath("/", "layout");
 }
 
@@ -58,7 +61,7 @@ export async function envoyerCandidature(id: string, form: FormData): Promise<{ 
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
-  await s.depot.candidatures.ecrire(avancer(c, relance ? "relancee" : "envoyee", maintenant(), `${relance ? "Relance" : "Candidature"} envoyée à ${a} — « ${objet} »`, "humain", messageId));
+  await s.depot.candidatures.ecrire(avancer(c, relance ? "relancee" : "envoyee", maintenant(), `${relance ? "Relance" : "Candidature"} envoyée à ${a} — « ${objet} »`, "humain", messageId, "email"));
   revalidatePath("/", "layout");
   return { ok: true, message: relance ? "Relance envoyée." : "Candidature envoyée." };
 }

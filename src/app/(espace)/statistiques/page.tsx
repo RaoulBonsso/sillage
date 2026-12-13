@@ -22,6 +22,7 @@ export default async function Statistiques() {
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
         <TableauStat titre="Par secteur" lignes={stats.parSecteur} />
         <TableauStat titre="Par ville" lignes={stats.parVille} />
+        <TableauStat titre="Par canal d'envoi" lignes={stats.parCanal} />
         <TableauStat titre="Par jour d'envoi" lignes={stats.parJour} />
       </div>
     </div>

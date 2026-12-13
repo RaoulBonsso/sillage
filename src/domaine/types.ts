@@ -81,6 +81,16 @@ export interface Dossier {
   miniProjet: string;
 }
 
+export const CANAUX = ["email", "linkedin", "formulaire", "autre"] as const;
+export type Canal = (typeof CANAUX)[number];
+
+export const LIBELLES_CANAUX: Record<Canal, string> = {
+  email: "E-mail",
+  linkedin: "LinkedIn",
+  formulaire: "Formulaire",
+  autre: "Autre",
+};
+
 export interface Candidature {
   id: string;
   entrepriseId: string;
@@ -88,6 +98,8 @@ export interface Candidature {
   etape: Etape;
   dossier: Dossier;
   envoyeeLe: string | null;
+  /** Canal du premier envoi ; absent pour les candidatures envoyées avant son enregistrement. */
+  canal?: Canal;
   relances: number;
   prochaineRelance: string | null; // AAAA-MM-JJ
   historique: Evenement[];

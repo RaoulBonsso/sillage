@@ -5,6 +5,7 @@ import { DetailScore } from "@/components/detail-score";
 import { Markdown } from "@/components/markdown";
 import { LIBELLES, transitionsPossibles } from "@/domaine/pipeline";
 import { expliquerScore } from "@/domaine/score";
+import { CANAUX, LIBELLES_CANAUX } from "@/domaine/types";
 import { aujourdhui, exigerSession } from "@/lib/serveur";
 import { relancePreparee } from "@/store/modeles";
 import { changerEtape, noter } from "../../actions";
@@ -180,6 +181,13 @@ export default async function Fiche({ params }: { params: Promise<{ id: string }
               <div className="mt-3 flex flex-wrap gap-2">
                 {manuelles.map((x) => (
                   <form key={x} action={changerEtape.bind(null, c.id, x, "")}>
+                    {x === "envoyee" && (
+                      <select name="canal" defaultValue="autre" aria-label="Canal d'envoi" className="mr-2 rounded-full border border-ligne bg-transparent px-2 py-1.5 text-xs">
+                        {CANAUX.map((k) => (
+                          <option key={k} value={k}>{LIBELLES_CANAUX[k]}</option>
+                        ))}
+                      </select>
+                    )}
                     <button className={`rounded-full border px-3 py-1.5 text-xs transition ${x === "signee" ? "border-or/50 text-or hover:bg-or/10" : x === "refusee" || x === "close" ? "border-ligne text-discret hover:text-texte" : "border-ligne-forte hover:border-ecume hover:text-ecume"}`}>
                       {x === "envoyee" ? "Marquer envoyée (autre canal)" : LIBELLES[x]}
                     </button>

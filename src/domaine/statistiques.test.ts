@@ -94,4 +94,18 @@ describe("statistiquesReponses", () => {
     const s = statistiquesReponses([candidature("9", "zz", "2026-10-12T08:00:00Z")], entreprises);
     expect(s.parSecteur[0].cle).toBe("Inconnu");
   });
+
+  it("regroupe par canal d'envoi, « Inconnu » quand il n'est pas enregistré", () => {
+    const avecCanal: Candidature[] = [
+      { ...candidature("1", "a", "2026-10-12T08:00:00Z", [ev("envoi"), ev("reponse")]), canal: "email" },
+      { ...candidature("2", "b", "2026-10-12T08:00:00Z", [ev("envoi")]), canal: "email" },
+      { ...candidature("3", "c", "2026-10-13T08:00:00Z", [ev("envoi")]), canal: "linkedin" },
+      candidature("4", "a", "2026-10-13T08:00:00Z", [ev("envoi")]),
+    ];
+    expect(statistiquesReponses(avecCanal, entreprises).parCanal).toEqual([
+      { cle: "E-mail", envoyees: 2, reponses: 1, taux: 0.5 },
+      { cle: "Inconnu", envoyees: 1, reponses: 0, taux: 0 },
+      { cle: "LinkedIn", envoyees: 1, reponses: 0, taux: 0 },
+    ]);
+  });
 });

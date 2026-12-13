@@ -23,6 +23,17 @@ describe("avancer", () => {
     expect(c.historique.at(-1)?.type).toBe("envoi");
   });
 
+  it("enregistre le canal de l'envoi, qu'une relance ne modifie pas", () => {
+    let c = avancer(base(), "envoyee", "2026-10-13T09:00:00.000Z", "", "humain", undefined, "linkedin");
+    expect(c.canal).toBe("linkedin");
+    c = avancer(c, "relancee", "2026-10-20T09:00:00.000Z", "", "humain", undefined, "email");
+    expect(c.canal).toBe("linkedin");
+  });
+
+  it("sans canal précisé, l'envoi n'en enregistre aucun", () => {
+    expect(avancer(base(), "envoyee", "2026-10-13T09:00:00.000Z").canal).toBeUndefined();
+  });
+
   it("une relance repousse la suivante de 7 jours ouvrés, puis plus rien après 2", () => {
     let c = avancer(base(), "envoyee", "2026-10-13T09:00:00.000Z");
     c = avancer(c, "relancee", "2026-10-20T09:00:00.000Z");

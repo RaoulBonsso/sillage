@@ -7,7 +7,7 @@ import { z } from "zod";
 import { schemaCible, schemaPost, lireCibles, lirePosts } from "@/domaine/journal";
 import { avancer, nouvelleCandidature, relancesDues } from "@/domaine/pipeline";
 import { bilanDuJour, OBJECTIFS_DEFAUT, serie } from "@/domaine/serie";
-import { ETAPES } from "@/domaine/types";
+import { CANAUX, ETAPES } from "@/domaine/types";
 import { activiteParJour } from "@/store/lecture";
 import { EFFECTIFS, liensOfficiels, type FicheOfficielle, type Filtres } from "@/domaine/officiel";
 import type { Depot } from "@/store/port";
@@ -130,12 +130,12 @@ export const OUTILS = {
   }),
 
   sillage_avancer_candidature: outil({
-    description: "Fait avancer une candidature (envoyee, relancee, reponse, entretien, offre, signee, refusee, close). Les relances se planifient seules en jours ouvrés.",
-    entree: z.object({ id: z.string(), etape: z.enum(ETAPES), note: z.string().default("") }),
+    description: "Fait avancer une candidature (envoyee, relancee, reponse, entretien, offre, signee, refusee, close). Les relances se planifient seules en jours ouvrés. Pour « envoyee », précise le canal (email, linkedin, formulaire, autre).",
+    entree: z.object({ id: z.string(), etape: z.enum(ETAPES), note: z.string().default(""), canal: z.enum(CANAUX).optional() }),
     async executer(a, ctx) {
       const c = await ctx.depot.candidatures.lire(a.id);
       if (!c) throw new Error(`Candidature inconnue : ${a.id}`);
-      const suite = avancer(c, a.etape, ctx.maintenant(), a.note, "agent");
+      const suite = avancer(c, a.etape, ctx.maintenant(), a.note, "agent", undefined, a.canal);
       await ctx.depot.candidatures.ecrire(suite);
       return { ok: true, id: a.id, etape: suite.etape, prochaineRelance: suite.prochaineRelance };
     },

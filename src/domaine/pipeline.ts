@@ -1,5 +1,5 @@
 import { ajouterJoursOuvres } from "./jours-ouvres";
-import type { Candidature, Dossier, Etape, TypeEvenement } from "./types";
+import type { Candidature, Canal, Dossier, Etape, TypeEvenement } from "./types";
 
 /** Délais de relance, en jours ouvrés : J+5 après l'envoi, J+7 après la 1re relance. */
 export const DELAIS_RELANCE = [5, 7] as const;
@@ -70,6 +70,7 @@ export function avancer(
   texte = "",
   auteur: "humain" | "agent" = "humain",
   messageId?: string,
+  canal?: Canal,
 ): Candidature {
   if (!TRANSITIONS[c.etape].includes(vers)) {
     throw new Error(`Transition refusée : ${c.etape} → ${vers}`);
@@ -82,6 +83,7 @@ export function avancer(
   };
   if (vers === "envoyee") {
     suite.envoyeeLe = maintenant;
+    if (canal) suite.canal = canal;
     suite.prochaineRelance = ajouterJoursOuvres(maintenant, DELAIS_RELANCE[0]);
   } else if (vers === "relancee") {
     suite.relances = c.relances + 1;
