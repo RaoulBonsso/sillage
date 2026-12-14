@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { Check, Copy, ExternalLink } from "lucide-react";
+import { LIMITE_POST, texteComplet } from "@/domaine/publication";
 import type { Post } from "@/domaine/types";
 import { majPost, statutPost } from "../actions";
 
-const LIMITE = 3000;
 const PLI = 210; // LinkedIn replie le texte vers 210 caractères : l'accroche doit tenir avant.
 
 export function Editeur({ post, auteur }: { post: Post; auteur: string }) {
@@ -13,7 +13,7 @@ export function Editeur({ post, auteur }: { post: Post; auteur: string }) {
   const [copie, setCopie] = useState(false);
   const [url, setUrl] = useState(post.url ?? "");
   const [enCours, demarrer] = useTransition();
-  const complet = `${texte}${post.hashtags.length ? `\n\n${post.hashtags.join(" ")}` : ""}`;
+  const complet = texteComplet({ texte, hashtags: post.hashtags });
   const modifie = texte !== post.texte;
   const initiales = auteur.split(/\s+/).map((m) => m[0]).join("").slice(0, 2).toUpperCase();
 
@@ -30,7 +30,7 @@ export function Editeur({ post, auteur }: { post: Post; auteur: string }) {
         <textarea id={`t-${post.id}`} value={texte} onChange={(e) => setTexte(e.target.value)} rows={16} className="w-full resize-y rounded-xl border border-ligne-forte bg-fond p-4 text-sm leading-relaxed outline-none focus:border-lune" />
         <p className="mt-1 flex justify-between font-mono text-xs text-discret">
           <span className={texte.split("\n")[0].length > PLI ? "text-balise" : ""}>accroche : {texte.split("\n")[0].length}/{PLI}</span>
-          <span className={complet.length > LIMITE ? "text-balise" : ""}>{complet.length}/{LIMITE}</span>
+          <span className={complet.length > LIMITE_POST ? "text-balise" : ""}>{complet.length}/{LIMITE_POST}</span>
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {modifie && (
