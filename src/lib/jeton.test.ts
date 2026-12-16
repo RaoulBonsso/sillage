@@ -27,6 +27,15 @@ describe("jetons", () => {
   });
 });
 
+describe("usage oauth (état anti-CSRF)", () => {
+  it("n'est accepté que comme oauth", () => {
+    const j = emettre({ ...charge, u: "oauth" }, S);
+    expect(verifier(j, "oauth", S)?.esp).toBe(charge.esp);
+    expect(verifier(j, "session", S)).toBeNull();
+    expect(verifier(emettre(charge, S), "oauth", S)).toBeNull();
+  });
+});
+
 describe("cleActive", () => {
   const cle = { u: "mcp" as const, email: "a@b.fr", esp: "e", exp: 0 };
   it("accepte une clé dont la version est celle de l'espace", () => {

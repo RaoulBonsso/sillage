@@ -6,7 +6,7 @@
  */
 import { createHmac, timingSafeEqual, createHash } from "node:crypto";
 
-export type Usage = "lien" | "session" | "mcp";
+export type Usage = "lien" | "session" | "mcp" | "oauth";
 
 export interface Charge {
   u: Usage;
