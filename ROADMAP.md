@@ -58,7 +58,7 @@ Une tâche = un commit utile. La routine quotidienne prend la première case non
   - [ ] Connexion OAuth LinkedIn (`w_member_social`) : autorisation, retour, jeton conservé par espace (hors sauvegarde)
     - [x] Règle pure `src/domaine/linkedin-oauth.ts` : URL d'autorisation, lecture du retour, corps d'échange du code, jeton retenu et sa validité
     - [x] Route `/api/linkedin/connexion` (état signé anti-CSRF, usage de jeton `oauth`, variable `LINKEDIN_CLIENT_ID`)
-    - [ ] Route `/api/linkedin/retour` (contrôle de l'état, échange du code, variable `LINKEDIN_CLIENT_SECRET`)
+    - [x] Route `/api/linkedin/retour` (contrôle de l'état, échange du code, variable `LINKEDIN_CLIENT_SECRET`) ; le jeton validé n'est pas encore conservé (sous-case suivante)
     - [ ] Jeton conservé par espace (hors sauvegarde) + état de la connexion dans Intégrations
   - [ ] Bouton « Publier » dans LinkedIn : envoi à l'API, post marqué publié avec son URL
 - [ ] Carte des cibles (France, par ville — coordonnées GPS fournies par Sirene)
