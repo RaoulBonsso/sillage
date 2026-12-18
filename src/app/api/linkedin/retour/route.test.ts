@@ -51,6 +51,25 @@ describe("GET /api/linkedin/retour", () => {
     expect(corps.get("redirect_uri")).toBe("http://localhost/api/linkedin/retour");
   });
 
+  it("conserve le jeton dans l'espace de la session, pas dans un autre", async () => {
+    const { depot } = await import("@/lib/serveur");
+    const { jetonActif } = await import("@/store/linkedin");
+    await appeler(`code=abc&state=${etat()}`);
+    const jeton = await jetonActif(depot(esp), Date.now());
+    expect(jeton?.accessToken).toBe("jeton-test");
+    expect(await jetonActif(depot("autre-espace"), Date.now())).toBeNull();
+  });
+
+  it("ne conserve rien quand l'échange échoue", async () => {
+    const { depot } = await import("@/lib/serveur");
+    const { jetonActif } = await import("@/store/linkedin");
+    const espace = "espace-echec";
+    cookie.valeur = emettre({ u: "session", email, esp: espace, exp: now() + 3600 }, SECRET);
+    fetchMock.mockResolvedValueOnce(new Response("{}", { status: 400 }));
+    await appeler(`code=abc&state=${etat({ esp: espace })}`);
+    expect(await jetonActif(depot(espace), Date.now())).toBeNull();
+  });
+
   it("renvoie vers la connexion sans session", async () => {
     cookie.valeur = undefined;
     const r = await appeler(`code=abc&state=${etat()}`);

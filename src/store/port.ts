@@ -1,3 +1,4 @@
+import type { JetonLinkedin } from "@/domaine/linkedin-oauth";
 import type { ModeleEmail } from "@/domaine/modeles";
 import type { Candidature, Entreprise, Post, Rapport } from "@/domaine/types";
 
@@ -21,9 +22,13 @@ export interface Fichier {
 
 /**
  * Réglages d'un espace, un document par sujet : `cles` (version courante des
- * clés MCP) et `modeles` (modèles de relance personnalisés).
+ * clés MCP), `modeles` (modèles de relance personnalisés) et `linkedin` (jeton
+ * de publication, null une fois oublié). Le jeton n'entre jamais dans la sauvegarde.
  */
-export type Reglages = { id: "cles"; version: number } | { id: "modeles"; modeles: ModeleEmail[] };
+export type Reglages =
+  | { id: "cles"; version: number }
+  | { id: "modeles"; modeles: ModeleEmail[] }
+  | { id: "linkedin"; jeton: JetonLinkedin | null };
 
 export interface Depot {
   entreprises: Collection<Entreprise>;

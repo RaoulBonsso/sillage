@@ -1,12 +1,13 @@
 import { verifier } from "@/lib/jeton";
-import { secret, session } from "@/lib/serveur";
+import { depot, secret, session } from "@/lib/serveur";
 import { corpsEchange, jetonConserve, retourAutorisation, type ReponseJeton } from "@/domaine/linkedin-oauth";
+import { conserverJeton } from "@/store/linkedin";
 
 const URL_JETON = "https://www.linkedin.com/oauth/v2/accessToken";
 
 /**
  * Retour de LinkedIn : contrôle de l'état signé (même espace que la session), échange du code,
- * validation du jeton. Sa conservation par espace est la sous-case suivante de la feuille de route.
+ * validation du jeton, conservation dans les réglages de l'espace (hors sauvegarde).
  */
 export async function GET(req: Request) {
   const racine = new URL(req.url);
@@ -39,6 +40,7 @@ export async function GET(req: Request) {
     if (!res.ok) return echec();
     const jeton = jetonConserve((await res.json()) as ReponseJeton, Date.now());
     if (!jeton.ok) return echec();
+    await conserverJeton(depot(s.esp), jeton.jeton);
   } catch {
     return echec();
   }
