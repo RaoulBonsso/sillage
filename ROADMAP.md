@@ -55,13 +55,13 @@ Une tâche = un commit utile. La routine quotidienne prend la première case non
 ## v0.4 — réseau
 - [ ] Publication LinkedIn via l'API officielle (Share on LinkedIn, OAuth) au lieu du copier-coller
   - [x] Règle pure `src/domaine/publication.ts` : texte publié, requête Share on LinkedIn (refus si déjà publié, écarté, vide ou trop long), URL du post
-  - [ ] Connexion OAuth LinkedIn (`w_member_social`) : autorisation, retour, jeton conservé par espace (hors sauvegarde)
+  - [x] Connexion OAuth LinkedIn (`w_member_social`) : autorisation, retour, jeton conservé par espace (hors sauvegarde)
     - [x] Règle pure `src/domaine/linkedin-oauth.ts` : URL d'autorisation, lecture du retour, corps d'échange du code, jeton retenu et sa validité
     - [x] Route `/api/linkedin/connexion` (état signé anti-CSRF, usage de jeton `oauth`, variable `LINKEDIN_CLIENT_ID`)
     - [x] Route `/api/linkedin/retour` (contrôle de l'état, échange du code, variable `LINKEDIN_CLIENT_SECRET`)
-    - [ ] Jeton conservé par espace (hors sauvegarde) + état de la connexion dans Intégrations
+    - [x] Jeton conservé par espace (hors sauvegarde) + état de la connexion dans Intégrations
       - [x] Jeton conservé dans les réglages de l'espace (`src/store/linkedin.ts` : conserver, oublier, jeton actif, état sans le jeton) ; la route de retour l'enregistre
-      - [ ] Bloc « LinkedIn » dans Intégrations : état de la connexion (échéance), bouton « Connecter » / « Reconnecter »
+      - [x] Bloc « LinkedIn » dans Intégrations : état de la connexion (échéance), bouton « Connecter » / « Reconnecter »
   - [ ] Bouton « Publier » dans LinkedIn : envoi à l'API, post marqué publié avec son URL
 - [ ] Carte des cibles (France, par ville — coordonnées GPS fournies par Sirene)
 - [ ] API La Bonne Boîte (France Travail) : entreprises susceptibles de recruter

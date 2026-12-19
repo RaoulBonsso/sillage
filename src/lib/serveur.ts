@@ -43,6 +43,11 @@ export async function origine(): Promise<string> {
   return `${proto}://${hote}`;
 }
 
+/** Instant courant (ms), hors du rendu : les pages serveur ne peuvent pas appeler `Date.now()` directement. */
+export function maintenant(): number {
+  return Date.now();
+}
+
 /** Adresse du client, d'après le premier saut de `x-forwarded-for` (posé par la plateforme). */
 export function ipClient(req: Request): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "inconnue";

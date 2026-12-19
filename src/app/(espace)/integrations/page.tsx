@@ -1,17 +1,22 @@
 import { Apparition } from "@/components/apparition";
-import { origine, exigerSession } from "@/lib/serveur";
+import { origine, exigerSession, maintenant } from "@/lib/serveur";
 import { listeOutils } from "@/mcp/protocole";
+import { etatConnexion } from "@/store/linkedin";
 import { modelesDeLEspace } from "@/store/modeles";
 import { Cle } from "./cle";
 import { Import } from "./import";
+import { Linkedin } from "./linkedin";
 import { Modeles } from "./modeles";
 import { Reponses } from "./reponses";
 
 export const metadata = { title: "Intégrations" };
 
-export default async function Integrations() {
+export default async function Integrations({ searchParams }: { searchParams: Promise<{ linkedin?: string; erreur?: string }> }) {
   const s = await exigerSession();
   const modeles = await modelesDeLEspace(s.depot);
+  const linkedin = await etatConnexion(s.depot, maintenant());
+  const q = await searchParams;
+  const retour = q.linkedin === "ok" ? "ok" : q.erreur === "linkedin" ? "erreur" : undefined;
   const url = `${await origine()}/api/mcp`;
   const outils = listeOutils();
   const blocs = [
@@ -50,6 +55,11 @@ export default async function Integrations() {
           Lit votre boîte de réception (30 derniers jours, lecture seule) et passe en « réponse » les candidatures qui ont reçu un message.
         </p>
         <Reponses />
+      </Apparition>
+      <Apparition delai={0.072} className="carte p-6">
+        <h2 className="font-medium">LinkedIn</h2>
+        <p className="mb-4 mt-1 text-sm text-discret">Autorisez Sillage à publier vos posts sur votre profil (permission « w_member_social »).</p>
+        <Linkedin etat={linkedin} retour={retour} />
       </Apparition>
       <Apparition delai={0.075} className="carte p-6">
         <h2 className="font-medium">Modèles de relance</h2>
