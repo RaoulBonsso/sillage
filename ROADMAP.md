@@ -63,6 +63,8 @@ Une tâche = un commit utile. La routine quotidienne prend la première case non
       - [x] Jeton conservé dans les réglages de l'espace (`src/store/linkedin.ts` : conserver, oublier, jeton actif, état sans le jeton) ; la route de retour l'enregistre
       - [x] Bloc « LinkedIn » dans Intégrations : état de la connexion (échéance), bouton « Connecter » / « Reconnecter »
   - [ ] Bouton « Publier » dans LinkedIn : envoi à l'API, post marqué publié avec son URL
+    - [x] Service `src/store/publication.ts` : publier un post (jeton actif, identité du membre, envoi, post marqué publié avec son URL), `fetch` injecté
+    - [ ] Action serveur `publierSurLinkedin` + bouton « Publier sur LinkedIn » dans l'éditeur (désactivé si non connecté)
 - [ ] Carte des cibles (France, par ville — coordonnées GPS fournies par Sirene)
 - [ ] API La Bonne Boîte (France Travail) : entreprises susceptibles de recruter
 - [ ] Ressource MCP `sillage://journal/{date}` et prompts MCP (« préparer ma journée »)
