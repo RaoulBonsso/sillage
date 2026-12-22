@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Apparition } from "@/components/apparition";
 import { derniersJours } from "@/lib/donnees";
-import { aujourdhui, exigerSession } from "@/lib/serveur";
+import { aujourdhui, exigerSession, maintenant } from "@/lib/serveur";
+import { etatConnexion } from "@/store/linkedin";
 import { Editeur } from "./editeur";
 
 export const metadata = { title: "LinkedIn" };
@@ -17,6 +18,7 @@ export default async function LinkedIn({ searchParams }: { searchParams: Promise
   const auj = aujourdhui();
   const { jour = auj } = await searchParams;
   const posts = await s.depot.posts.lister();
+  const connexion = await etatConnexion(s.depot, maintenant());
   const semaine = derniersJours(auj, 7);
   const publies = posts.filter((p) => p.statut === "publie").length;
   const auteur = process.env.SILLAGE_EXPEDITEUR ?? s.email.split("@")[0];
@@ -56,7 +58,7 @@ export default async function LinkedIn({ searchParams }: { searchParams: Promise
                 <span className="titre-display text-2xl">{c.titre}</span>
                 {p?.titre && <span className="text-sm text-discret">— {p.titre}</span>}
               </h2>
-              <div className="mt-4">{p ? <Editeur post={p} auteur={auteur} /> : <p className="text-sm text-discret">Pas encore de brouillon. {c.aide}</p>}</div>
+              <div className="mt-4">{p ? <Editeur post={p} auteur={auteur} connecte={connexion.connecte} /> : <p className="text-sm text-discret">Pas encore de brouillon. {c.aide}</p>}</div>
             </Apparition>
           );
         })}

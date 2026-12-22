@@ -10,6 +10,7 @@ import { envoyer } from "@/lib/courriel";
 import { emettre } from "@/lib/jeton";
 import { apercuImport, importer, type ResultatImport } from "@/store/importation";
 import { enregistrerModeles } from "@/store/modeles";
+import { publierPost, type ResultatPublication } from "@/store/publication";
 import { revoquerCles, versionCles } from "@/store/reglages";
 import { COOKIE, exigerSession, secret } from "@/lib/serveur";
 
@@ -72,6 +73,17 @@ export async function majPost(id: string, texte: string) {
   if (!p) throw new Error("Post introuvable");
   await s.depot.posts.ecrire({ ...p, texte });
   revalidatePath("/linkedin");
+}
+
+/**
+ * Publie le post sur LinkedIn (API officielle) avec le jeton de l'espace.
+ * Comme l'envoi d'une candidature, ce geste exige une session humaine.
+ */
+export async function publierSurLinkedin(id: string): Promise<ResultatPublication> {
+  const s = await exigerSession();
+  const r = await publierPost(s.depot, id, Date.now());
+  if (r.ok) revalidatePath("/linkedin");
+  return r;
 }
 
 export async function statutPost(id: string, statut: "a_publier" | "publie" | "ignore", url?: string) {

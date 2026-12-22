@@ -4,12 +4,13 @@ import { useState, useTransition } from "react";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { LIMITE_POST, texteComplet } from "@/domaine/publication";
 import type { Post } from "@/domaine/types";
-import { majPost, statutPost } from "../actions";
+import { majPost, publierSurLinkedin, statutPost } from "../actions";
 
 const PLI = 210; // LinkedIn replie le texte vers 210 caractères : l'accroche doit tenir avant.
 
-export function Editeur({ post, auteur }: { post: Post; auteur: string }) {
+export function Editeur({ post, auteur, connecte = false }: { post: Post; auteur: string; connecte?: boolean }) {
   const [texte, setTexte] = useState(post.texte);
+  const [erreur, setErreur] = useState("");
   const [copie, setCopie] = useState(false);
   const [url, setUrl] = useState(post.url ?? "");
   const [enCours, demarrer] = useTransition();
@@ -21,6 +22,14 @@ export function Editeur({ post, auteur }: { post: Post; auteur: string }) {
     await navigator.clipboard.writeText(complet);
     setCopie(true);
     setTimeout(() => setCopie(false), 1800);
+  }
+
+  function publier() {
+    setErreur("");
+    demarrer(async () => {
+      const r = await publierSurLinkedin(post.id);
+      if (!r.ok) setErreur(r.erreur);
+    });
   }
 
   return (
@@ -48,6 +57,11 @@ export function Editeur({ post, auteur }: { post: Post; auteur: string }) {
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ligne pt-4">
           {post.statut !== "publie" ? (
             <>
+              <button disabled={enCours || !connecte || modifie} onClick={publier} className="rounded-full bg-lune px-4 py-2 text-sm font-medium text-black disabled:opacity-50">
+                Publier sur LinkedIn
+              </button>
+              {!connecte && <p className="basis-full text-xs text-discret">Connectez LinkedIn dans Intégrations pour publier d&apos;ici.</p>}
+              {erreur && <p role="alert" className="basis-full text-xs text-balise">{erreur}</p>}
               <label htmlFor={`u-${post.id}`} className="sr-only">URL du post publié</label>
               <input id={`u-${post.id}`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="URL du post (facultatif)" className="min-w-0 flex-1 rounded-xl border border-ligne bg-fond px-3 py-2 text-sm outline-none focus:border-ecume" />
               <button disabled={enCours} onClick={() => demarrer(() => statutPost(post.id, "publie", url))} className="rounded-full bg-ecume px-4 py-2 text-sm font-medium text-[#00110d]">
