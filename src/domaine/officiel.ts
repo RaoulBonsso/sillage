@@ -98,9 +98,18 @@ export interface FicheOfficielle {
   adresse: string;
   ville: string;
   codePostal: string;
+  lat: number | null;
+  lon: number | null;
   dirigeants: Dirigeant[];
   finances: { annee: string; ca: number | null; resultat: number | null } | null;
 }
+
+/** Coordonnée Sirene (texte ou nombre) → nombre fini, sinon null. */
+const coordonnee = (v: unknown): number | null => {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
 
 const titre = (s: string) => s.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (m) => m.toUpperCase());
 
@@ -121,6 +130,8 @@ export function versFiche(r: any): FicheOfficielle {
     adresse: siege.adresse ?? "",
     ville: siege.libelle_commune ? titre(siege.libelle_commune) : "",
     codePostal: siege.code_postal ?? "",
+    lat: coordonnee(siege.latitude),
+    lon: coordonnee(siege.longitude),
     // Volontairement, ni date de naissance ni nationalité : inutiles pour candidater.
     dirigeants: (r.dirigeants ?? []).map((d: any) =>
       d.type_dirigeant === "personne morale"

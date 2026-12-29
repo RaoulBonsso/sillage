@@ -160,6 +160,7 @@ export async function ajouterDepuisRegistre(siren: string, form: FormData) {
     secteur,
     naf: f.naf,
     effectif: f.effectif,
+    ...(f.lat !== null && f.lon !== null ? { lat: f.lat, lon: f.lon } : {}),
     site: existante?.site ?? "",
     signal: { texte: raison || `Repérée dans l'annuaire officiel : ${secteur.toLowerCase()} à ${f.ville}, ${f.effectif.toLowerCase()}.`, source },
     angle: existante?.angle ?? "",

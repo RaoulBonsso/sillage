@@ -49,7 +49,7 @@ describe("protocole MCP", () => {
 });
 
 describe("outils des sources officielles", () => {
-  const fiche = { siren: "807728126", nom: "LONESTONE", naf: "62.01Z", effectif: "20 à 49 salariés", trancheEffectif: "12", categorie: "PME", creation: "2014-10-30", active: true, adresse: "", ville: "Nantes", codePostal: "44200", dirigeants: [], finances: null };
+  const fiche = { siren: "807728126", nom: "LONESTONE", naf: "62.01Z", effectif: "20 à 49 salariés", trancheEffectif: "12", categorie: "PME", creation: "2014-10-30", active: true, adresse: "", ville: "Nantes", codePostal: "44200", lat: null, lon: null, dirigeants: [], finances: null };
   const officiel = {
     rechercher: async () => ({ total: 1, fiches: [fiche] }),
     fiche: async (s: string) => (s === fiche.siren ? fiche : null),

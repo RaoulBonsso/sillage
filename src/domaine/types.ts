@@ -44,6 +44,9 @@ export interface Entreprise {
   secteur: string;
   naf: string;
   effectif: string;
+  /** Coordonnées du siège (Sirene), facultatives : alimentent la carte. */
+  lat?: number;
+  lon?: number;
   site: string;
   signal: { texte: string; source: string };
   angle: string;

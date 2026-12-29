@@ -20,6 +20,12 @@ describe("sauvegarde d'un espace", () => {
     expect(s.donnees.candidatures).toHaveLength(1);
   });
 
+  it("conserve les coordonnées d'une entreprise à l'aller-retour", () => {
+    const d = { ...donnees, entreprises: [{ id: "123456789", nom: "Acme", lat: 47.2, lon: -1.55 }] };
+    const lue = lireSauvegarde(JSON.stringify(construireSauvegarde(d as never, "2026-11-14T10:00:00.000Z")));
+    expect(lue.ok && lue.sauvegarde.donnees.entreprises[0]).toMatchObject({ lat: 47.2, lon: -1.55 });
+  });
+
   it("n'embarque jamais les réglages (version des clés MCP)", () => {
     const s = construireSauvegarde({ ...donnees, reglages: [{ id: "cles", version: 3 }] } as never, "2026-11-14T10:00:00.000Z");
     expect(JSON.stringify(s)).not.toContain("reglages");

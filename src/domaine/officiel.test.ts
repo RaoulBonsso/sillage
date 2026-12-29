@@ -34,6 +34,19 @@ describe("versFiche", () => {
     expect(JSON.stringify(f)).not.toContain("1989");
   });
 
+  it("lit les coordonnées du siège, sous forme de nombres", () => {
+    const f = versFiche({ ...brut, siege: { ...brut.siege, latitude: "48.8672", longitude: "2.3631" } });
+    expect(f.lat).toBeCloseTo(48.8672);
+    expect(f.lon).toBeCloseTo(2.3631);
+  });
+
+  it("laisse les coordonnées absentes ou invalides non renseignées", () => {
+    expect(versFiche(brut).lat).toBeNull();
+    const f = versFiche({ ...brut, siege: { ...brut.siege, latitude: "n/a", longitude: "" } });
+    expect(f.lat).toBeNull();
+    expect(f.lon).toBeNull();
+  });
+
   it("tolère les champs absents", () => {
     const f = versFiche({ siren: "1", nom_complet: "X" });
     expect(f.dirigeants).toEqual([]);

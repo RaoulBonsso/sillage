@@ -67,7 +67,7 @@ Une tâche = un commit utile. La routine quotidienne prend la première case non
     - [x] Action serveur `publierSurLinkedin` + bouton « Publier sur LinkedIn » dans l'éditeur (désactivé si non connecté)
 - [ ] Carte des cibles (France, par ville — coordonnées GPS fournies par Sirene)
   - [x] Règle pure `src/domaine/carte.ts` : projeter latitude / longitude dans une vue SVG de la France métropolitaine, regrouper les cibles par ville (point moyen, effectif, noms), écarter celles sans coordonnées ou hors carte
-  - [ ] Coordonnées (`lat`, `lon`, facultatives) sur l'entreprise : lues dans le siège Sirene (`versFiche`), conservées à l'ajout depuis les registres, sauvegarde et import comprises
+  - [x] Coordonnées (`lat`, `lon`, facultatives) sur l'entreprise : lues dans le siège Sirene (`versFiche`), conservées à l'ajout depuis les registres, sauvegarde et import comprises
   - [ ] Page « Carte » (SVG, un point par ville, taille selon le nombre de cibles, lien vers la liste filtrée) + entrée dans la navigation
 - [ ] API La Bonne Boîte (France Travail) : entreprises susceptibles de recruter
 - [ ] Ressource MCP `sillage://journal/{date}` et prompts MCP (« préparer ma journée »)
