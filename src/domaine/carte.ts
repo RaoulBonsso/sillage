@@ -31,6 +31,11 @@ export function projeter(lat: number, lon: number): PointCarte | null {
   };
 }
 
+/** Rayon du point d'une ville : l'aire suit le nombre de cibles (racine), borné pour rester lisible. */
+export function rayonPoint(effectif: number): number {
+  return Math.min(24, 5 * Math.sqrt(Math.max(1, effectif)));
+}
+
 export interface CibleLocalisable {
   id: string;
   nom: string;

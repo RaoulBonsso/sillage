@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { VUE, projeter, regrouperParVille } from "./carte";
+import { VUE, projeter, rayonPoint, regrouperParVille } from "./carte";
 
 describe("projeter", () => {
   it("place le nord-ouest de la France en haut à gauche et le sud-est en bas à droite", () => {
@@ -64,5 +64,18 @@ describe("regrouperParVille", () => {
 
   it("renvoie un résultat vide pour une liste vide", () => {
     expect(regrouperParVille([])).toEqual({ villes: [], sansCoordonnees: 0, horsCarte: 0 });
+  });
+});
+
+describe("rayonPoint", () => {
+  it("grandit avec le nombre de cibles, sans croître linéairement", () => {
+    expect(rayonPoint(1)).toBeLessThan(rayonPoint(4));
+    expect(rayonPoint(4)).toBeLessThan(rayonPoint(16));
+    expect(rayonPoint(16) / rayonPoint(1)).toBeLessThan(16);
+  });
+
+  it("borne le rayon pour qu'un point reste lisible", () => {
+    expect(rayonPoint(0)).toBe(rayonPoint(1));
+    expect(rayonPoint(100000)).toBeLessThanOrEqual(24);
   });
 });
