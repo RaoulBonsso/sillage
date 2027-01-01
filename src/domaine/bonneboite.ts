@@ -2,8 +2,9 @@
  * API La Bonne Boîte (France Travail) : entreprises qui recrutent probablement,
  * même sans offre publiée. Règles pures : composer la requête, lire la réponse.
  * La lecture est tolérante : l'API est externe, rien n'est supposé présent.
- * Les noms de paramètres / champs sont à confirmer contre la documentation de
- * francetravail.io au moment de brancher le client (`src/lib/bonneboite.ts`).
+ * Chemin, paramètres et champs restent à confirmer par un appel réel : le
+ * portail et les API de France Travail étaient suspendus au 2027-01-01
+ * (réouverture annoncée le 2027-01-04). Seule l'obtention du jeton est vérifiée.
  */
 
 export const API_BONNE_BOITE = "https://api.francetravail.io/partenaire/labonneboite/v2/recherche";
@@ -59,7 +60,8 @@ const titre = (s: string) => s.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (m) =>
 
 /** Réponse brute → candidats, un par SIREN (premier établissement rencontré), sans SIRET valide écarté. */
 export function lireCandidats(reponse: unknown): Candidat[] {
-  const items = (reponse as { items?: unknown } | null)?.items;
+  const r = reponse as { items?: unknown; companies?: unknown } | null;
+  const items = r?.items ?? r?.companies;
   if (!Array.isArray(items)) return [];
   const vus = new Set<string>();
   const candidats: Candidat[] = [];
@@ -72,7 +74,7 @@ export function lireCandidats(reponse: unknown): Candidat[] {
       siret: String(e.siret).replace(/\s/g, ""),
       nom: texte(e.name),
       naf: texte(e.naf),
-      libelleNaf: texte(e.naf_label),
+      libelleNaf: texte(e.naf_label) || texte(e.naf_text),
       ville: titre(texte(e.city)),
       lat: nombre(e.latitude),
       lon: nombre(e.longitude),

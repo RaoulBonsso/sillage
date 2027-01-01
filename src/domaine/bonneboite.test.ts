@@ -65,6 +65,11 @@ describe("lireCandidats", () => {
     expect(r.map((c) => c.nom)).toEqual(["A"]);
   });
 
+  it("accepte aussi la liste sous « companies » et l'activité sous « naf_text »", () => {
+    const [c] = lireCandidats({ companies: [{ siret: "12345678900012", name: "ACME", naf_text: "Programmation" }] });
+    expect(c).toMatchObject({ siren: "123456789", nom: "ACME", libelleNaf: "Programmation" });
+  });
+
   it("tolère champs manquants, coordonnées illisibles et réponses vides ou inattendues", () => {
     const [c] = lireCandidats({ items: [{ siret: "12345678900012", latitude: "n/a" }] });
     expect(c).toMatchObject({ nom: "", naf: "", libelleNaf: "", ville: "", lat: null, lon: null });
