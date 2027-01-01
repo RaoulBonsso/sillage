@@ -77,3 +77,6 @@ Une tâche = un commit utile. La routine quotidienne prend la première case non
   - [ ] Vérifier chemin, paramètres et champs par un appel réel (API France Travail suspendue jusqu'au 2027-01-04, 8 h)
 - [x] Ressource MCP `sillage://journal/{date}` et prompts MCP (« préparer ma journée »)
 - [ ] Webhooks sortants (n8n, Slack) sur changement d'étape
+  - [x] Règle pure `src/domaine/webhook.ts` : adresse publique en https seulement (ni IP, ni nom interne), message JSON ou Slack
+  - [ ] Adresse conservée par espace (réglages, hors sauvegarde) + envoi après `avancer` (interface, MCP, réponses), sans suivre les redirections, et sans bloquer le changement d'étape en cas de panne ; refuser aussi un domaine public qui pointe vers une IP privée
+  - [ ] Bloc « Webhook » dans Intégrations : enregistrer, tester, supprimer
