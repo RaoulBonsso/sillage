@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, ExternalLink, Landmark, Play } from "lucide-react";
+import { Download, ExternalLink, Landmark, Play, Radar } from "lucide-react";
 import { Apparition } from "@/components/apparition";
 import { DetailScore } from "@/components/detail-score";
 import { LIBELLES } from "@/domaine/pipeline";
@@ -29,6 +29,9 @@ export default async function Cibles({ searchParams }: { searchParams: Promise<{
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href="/cibles/registres" className="inline-flex items-center gap-2 rounded-full bg-ecume px-4 py-2 text-sm font-medium text-[#00110d] hover:brightness-110">
             <Landmark className="size-4" aria-hidden /> Chercher dans les registres officiels
+          </Link>
+          <Link href="/cibles/recruteurs" className="inline-flex items-center gap-2 rounded-full border border-ligne-forte px-4 py-2 text-sm hover:border-ecume hover:text-ecume">
+            <Radar className="size-4" aria-hidden /> Entreprises qui recrutent
           </Link>
           <a href="/export/candidatures" className="inline-flex items-center gap-2 rounded-full border border-ligne-forte px-4 py-2 text-sm hover:border-ecume hover:text-ecume">
             <Download className="size-4" aria-hidden /> Exporter (CSV)
