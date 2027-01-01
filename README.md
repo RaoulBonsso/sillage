@@ -29,7 +29,7 @@ envoient le même CV partout.
 | **Cibles** | Les entreprises repérées, chacune avec un **signal sourcé** et des décideurs nommés. Recherche directe dans les **registres officiels** (Sirene/INSEE, RNE/INPI, BODACC) par secteur, département et taille, ajout en un clic, export CSV. |
 | **LinkedIn** | Matin : une actu tech/IA. Midi : le projet en cours. Soir : la valeur d'une solution. Éditeur avec aperçu fidèle (pli à 210 caractères), copie, ouverture directe dans LinkedIn, suivi de publication. |
 | **Journal** | Le rapport quotidien des agents : qui, pourquoi, quoi décider. |
-| **Intégrations** | Un serveur **MCP** (12 outils) : Claude Code, Claude Desktop, n8n ou n'importe quel agent pilote Sillage avec les mêmes règles que l'interface. |
+| **Intégrations** | Un serveur **MCP** (13 outils) : Claude Code, Claude Desktop, n8n ou n'importe quel agent pilote Sillage avec les mêmes règles que l'interface. |
 
 ## Principes
 

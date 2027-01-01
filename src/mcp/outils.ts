@@ -10,6 +10,8 @@ import { bilanDuJour, OBJECTIFS_DEFAUT, serie } from "@/domaine/serie";
 import { CANAUX, ETAPES } from "@/domaine/types";
 import { activiteParJour } from "@/store/lecture";
 import { EFFECTIFS, liensOfficiels, type FicheOfficielle, type Filtres } from "@/domaine/officiel";
+import type { Candidat, CriteresBonneBoite } from "@/domaine/bonneboite";
+import { METIERS, trouverVille, VILLES } from "@/domaine/lieux";
 import type { Depot } from "@/store/port";
 
 export interface Contexte {
@@ -22,6 +24,8 @@ export interface Contexte {
     fiche(siren: string): Promise<FicheOfficielle | null>;
     annonces(siren: string, n?: number): Promise<{ date: string; famille: string; type: string; url: string }[]>;
   };
+  /** La Bonne Boîte (France Travail), injectée comme les registres. */
+  recruteurs?: (c: CriteresBonneBoite) => Promise<Candidat[]>;
 }
 
 function exigerOfficiel(ctx: Contexte) {
@@ -92,6 +96,25 @@ export const OUTILS = {
       const [res, cibles] = await Promise.all([o.rechercher({ ...a, effectifs }), ctx.depot.entreprises.lister()]);
       const deja = new Set(cibles.map((c) => c.id));
       return { total: res.total, entreprises: res.fiches.map((f) => ({ ...f, dejaCiblee: deja.has(f.siren) })) };
+    },
+  }),
+
+  sillage_entreprises_qui_recrutent: outil({
+    description:
+      "Entreprises qui recruteront probablement dans les mois à venir, même sans offre publiée (La Bonne Boîte, France Travail). Idéal pour une candidature spontanée. Vérifie ensuite chaque SIREN avec sillage_fiche_officielle avant de l'ajouter aux cibles.",
+    entree: z.object({
+      ville: z.string().min(1).describe("Grande ville française, ex. Nantes"),
+      romes: z.array(z.string().regex(/^[A-N]\d{4}$/)).min(1).max(5).default(["M1805"]).describe(`Codes ROME. ${METIERS.map((m) => `${m.rome} : ${m.libelle}`).join(" ; ")}`),
+      rayonKm: z.number().min(1).max(200).default(20),
+      page: z.number().int().min(1).max(50).default(1),
+    }),
+    async executer({ ville, ...criteres }, ctx) {
+      if (!ctx.recruteurs) throw new Error("La Bonne Boîte est indisponible sur ce serveur.");
+      const v = trouverVille(ville);
+      if (!v) throw new Error(`Ville inconnue : ${ville}. Villes possibles : ${VILLES.map((x) => x.nom).join(", ")}.`);
+      const [candidats, cibles] = await Promise.all([ctx.recruteurs({ ...criteres, lat: v.lat, lon: v.lon }), ctx.depot.entreprises.lister()]);
+      const deja = new Set(cibles.map((c) => c.id));
+      return { ville: v.nom, entreprises: candidats.map((c) => ({ ...c, dejaCiblee: deja.has(c.siren) })) };
     },
   }),
 

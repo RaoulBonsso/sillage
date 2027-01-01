@@ -76,3 +76,23 @@ describe("outils des sources officielles", () => {
     expect(sans.result.content[0].text).toMatch(/indisponibles/);
   });
 });
+
+describe("outil des entreprises qui recrutent", () => {
+  const candidat = { siren: "807728126", siret: "80772812600012", nom: "LONESTONE", naf: "62.01Z", libelleNaf: "Programmation", ville: "Nantes", lat: 47.2, lon: -1.5 };
+
+  it("cherche autour de la ville et signale les entreprises déjà ciblées", async () => {
+    const appels: unknown[] = [];
+    const c = { ...ctx(), recruteurs: async (x: unknown) => (appels.push(x), [candidat]) };
+    await traiter(appel("sillage_ajouter_cible", { ...cible, id: "807728126" }), c);
+    const r = texte(await traiter(appel("sillage_entreprises_qui_recrutent", { ville: "nantes", rayonKm: 30 }), c));
+    expect(appels[0]).toMatchObject({ romes: ["M1805"], lat: 47.218, lon: -1.553, rayonKm: 30 });
+    expect(r.entreprises[0]).toMatchObject({ siren: "807728126", dejaCiblee: true });
+  });
+
+  it("explique une ville inconnue et un serveur non configuré", async () => {
+    const message = async (args: unknown, c: Parameters<typeof traiter>[1]) =>
+      ((await traiter(appel("sillage_entreprises_qui_recrutent", args), c)) as { result: { isError: boolean; content: { text: string }[] } }).result.content[0].text;
+    expect(await message({ ville: "Atlantide" }, { ...ctx(), recruteurs: async () => [] })).toMatch(/Ville inconnue.*Nantes/);
+    expect(await message({ ville: "Nantes" }, ctx())).toMatch(/indisponible/);
+  });
+});

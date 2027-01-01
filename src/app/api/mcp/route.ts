@@ -3,6 +3,7 @@ import { creerLimiteur } from "@/domaine/limite";
 import { depot, ipClient, secret } from "@/lib/serveur";
 import { contributions } from "@/lib/github";
 import { traiter } from "@/mcp/protocole";
+import { chercherRecruteurs } from "@/lib/bonneboite";
 import { officiel } from "@/lib/officiel";
 import { cleMcpValide } from "@/store/reglages";
 
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
   } catch {
     return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "JSON invalide" } }, { status: 400 });
   }
-  const ctx = { depot: d, maintenant: () => new Date().toISOString(), commits: contributions, officiel };
+  const ctx = { depot: d, maintenant: () => new Date().toISOString(), commits: contributions, officiel, recruteurs: chercherRecruteurs };
   const lot = Array.isArray(corps) ? corps : [corps];
   const reponses = (await Promise.all(lot.map((r) => traiter(r, ctx)))).filter((r) => r !== null);
   if (reponses.length === 0) return new Response(null, { status: 202 });
