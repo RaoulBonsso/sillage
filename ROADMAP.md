@@ -71,7 +71,9 @@ Une tâche = un commit utile. La routine quotidienne prend la première case non
   - [x] Page « Carte » (SVG, un point par ville, taille selon le nombre de cibles, lien vers la liste filtrée) + entrée dans la navigation
 - [ ] API La Bonne Boîte (France Travail) : entreprises susceptibles de recruter
   - [x] Règle pure `src/domaine/bonneboite.ts` : requête (codes ROME, point + rayon, page), lecture tolérante de la réponse en candidats (SIRET → SIREN, nom, NAF, ville, coordonnées), refus des critères invalides
-  - [ ] Client `src/lib/bonneboite.ts` : jeton OAuth client_credentials France Travail (`FRANCE_TRAVAIL_CLIENT_ID` / `_SECRET`), `fetch` injecté, erreurs explicites
-  - [ ] Outil MCP `sillage_entreprises_qui_recrutent` + bloc de recherche dans Cibles (ajout via la fiche officielle du SIREN)
+  - [x] Client `src/lib/bonneboite.ts` : jeton OAuth client_credentials France Travail (`FRANCE_TRAVAIL_CLIENT_ID` / `_SECRET`), `fetch` injecté, erreurs explicites
+  - [ ] Outil MCP `sillage_entreprises_qui_recrutent` (métier + ville, entreprises déjà ciblées signalées)
+  - [ ] Page `/cibles/recruteurs` : recherche par métier, ville et rayon, ajout via la fiche officielle du SIREN
+  - [ ] Vérifier chemin, paramètres et champs par un appel réel (API France Travail suspendue jusqu'au 2027-01-04, 8 h)
 - [ ] Ressource MCP `sillage://journal/{date}` et prompts MCP (« préparer ma journée »)
 - [ ] Webhooks sortants (n8n, Slack) sur changement d'étape
