@@ -78,5 +78,8 @@ Une tâche = un commit utile. La routine quotidienne prend la première case non
 - [x] Ressource MCP `sillage://journal/{date}` et prompts MCP (« préparer ma journée »)
 - [ ] Webhooks sortants (n8n, Slack) sur changement d'étape
   - [x] Règle pure `src/domaine/webhook.ts` : adresse publique en https seulement (ni IP, ni nom interne), message JSON ou Slack
-  - [ ] Adresse conservée par espace (réglages, hors sauvegarde) + envoi après `avancer` (interface, MCP, réponses), sans suivre les redirections, et sans bloquer le changement d'étape en cas de panne ; refuser aussi un domaine public qui pointe vers une IP privée
+  - [ ] Adresse conservée par espace + envoi après `avancer`
+    - [x] Adresse conservée dans les réglages de l'espace (`src/store/webhook.ts` : enregistrer avec vérification, lire, supprimer), hors sauvegarde
+    - [ ] Service d'envoi : `fetch` injecté, sans suivre les redirections, délai maximal, refus d'un domaine public qui pointe vers une IP privée, jamais d'exception (le changement d'étape n'est pas bloqué)
+    - [ ] Appel après `avancer` (interface, MCP, réponses)
   - [ ] Bloc « Webhook » dans Intégrations : enregistrer, tester, supprimer
