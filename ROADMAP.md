@@ -75,5 +75,5 @@ Une tâche = un commit utile. La routine quotidienne prend la première case non
   - [x] Outil MCP `sillage_entreprises_qui_recrutent` (métier + ville, entreprises déjà ciblées signalées)
   - [x] Page `/cibles/recruteurs` : recherche par métier, ville et rayon, ajout via la fiche officielle du SIREN
   - [ ] Vérifier chemin, paramètres et champs par un appel réel (API France Travail suspendue jusqu'au 2027-01-04, 8 h)
-- [ ] Ressource MCP `sillage://journal/{date}` et prompts MCP (« préparer ma journée »)
+- [x] Ressource MCP `sillage://journal/{date}` et prompts MCP (« préparer ma journée »)
 - [ ] Webhooks sortants (n8n, Slack) sur changement d'étape

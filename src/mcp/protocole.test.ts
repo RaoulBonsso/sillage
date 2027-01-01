@@ -43,7 +43,7 @@ describe("protocole MCP", () => {
   });
 
   it("répond -32601 à une méthode inconnue", async () => {
-    const r = (await traiter({ jsonrpc: "2.0", id: 9, method: "resources/list" }, ctx())) as { error: { code: number } };
+    const r = (await traiter({ jsonrpc: "2.0", id: 9, method: "sampling/createMessage" }, ctx())) as { error: { code: number } };
     expect(r.error.code).toBe(-32601);
   });
 });
@@ -94,5 +94,52 @@ describe("outil des entreprises qui recrutent", () => {
       ((await traiter(appel("sillage_entreprises_qui_recrutent", args), c)) as { result: { isError: boolean; content: { text: string }[] } }).result.content[0].text;
     expect(await message({ ville: "Atlantide" }, { ...ctx(), recruteurs: async () => [] })).toMatch(/Ville inconnue.*Nantes/);
     expect(await message({ ville: "Nantes" }, ctx())).toMatch(/indisponible/);
+  });
+});
+
+describe("ressources et invites MCP", () => {
+  const demander = async (method: string, params: Record<string, unknown> | undefined, c = ctx()) =>
+    (await traiter({ jsonrpc: "2.0", id: 1, method, params }, c)) as { result: Record<string, never>; error?: { code: number; message: string } };
+
+  it("annonce ressources et invites à l'initialisation", async () => {
+    const r = await demander("initialize", {});
+    expect(Object.keys(r.result.capabilities)).toEqual(expect.arrayContaining(["tools", "resources", "prompts"]));
+  });
+
+  it("liste les journaux du plus récent au plus ancien et publie le modèle d'adresse", async () => {
+    const c = ctx();
+    for (const date of ["2026-10-11", "2026-10-13", "2026-10-12"]) await traiter(appel("sillage_ecrire_rapport", { date, resume: `# ${date}` }), c);
+    const r = await demander("resources/list", {}, c);
+    expect((r.result.resources as { uri: string }[]).map((x) => x.uri)).toEqual(["sillage://journal/2026-10-13", "sillage://journal/2026-10-12", "sillage://journal/2026-10-11"]);
+    const m = await demander("resources/templates/list", {}, c);
+    expect((m.result.resourceTemplates as { uriTemplate: string }[])[0].uriTemplate).toBe("sillage://journal/{date}");
+  });
+
+  it("lit un journal en markdown et refuse une adresse inconnue", async () => {
+    const c = ctx();
+    await traiter(appel("sillage_ecrire_rapport", { date: "2026-10-13", resume: "# Bilan" }), c);
+    const r = await demander("resources/read", { uri: "sillage://journal/2026-10-13" }, c);
+    expect((r.result.contents as unknown[])[0]).toEqual({ uri: "sillage://journal/2026-10-13", mimeType: "text/markdown", text: "# Bilan" });
+    expect((await demander("resources/read", { uri: "sillage://journal/2026-01-01" }, c)).error?.code).toBe(-32002);
+    expect((await demander("resources/read", { uri: "file:///etc/passwd" }, c)).error?.code).toBe(-32002);
+  });
+
+  it("propose « préparer ma journée » et le complète avec les arguments", async () => {
+    const l = await demander("prompts/list", {});
+    expect((l.result.prompts as { name: string }[]).map((p) => p.name)).toContain("preparer_ma_journee");
+    const r = await demander("prompts/get", { name: "preparer_ma_journee", arguments: { ville: "Rennes" } });
+    const message = (r.result.messages as { role: string; content: { text: string } }[])[0];
+    expect(message.role).toBe("user");
+    expect(message.content.text).toContain("2026-10-13");
+    expect(message.content.text).toContain("Rennes");
+    expect((await demander("prompts/get", { name: "inconnu" })).error?.code).toBe(-32602);
+  });
+
+  it("ne cite dans l'invite que des outils qui existent", async () => {
+    const r = await demander("prompts/get", { name: "preparer_ma_journee" });
+    const cites = (r.result.messages as { content: { text: string } }[])[0].content.text.match(/sillage_[a-z_]+/g) ?? [];
+    const outils = ((await demander("tools/list", {})).result.tools as { name: string }[]).map((t) => t.name);
+    expect(cites.length).toBeGreaterThan(2);
+    for (const c of cites) expect(outils).toContain(c);
   });
 });

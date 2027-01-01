@@ -6,6 +6,8 @@
  */
 import { z } from "zod";
 import { OUTILS, type Contexte, type NomOutil } from "./outils";
+import { composerInvite, listerInvites } from "./invites";
+import { lireRessource, listerRessources, MODELES_RESSOURCES } from "./ressources";
 
 export const VERSION_PROTOCOLE = "2025-06-18";
 
@@ -36,7 +38,7 @@ export async function traiter(req: Requete, ctx: Contexte) {
     case "initialize":
       return ok(id, {
         protocolVersion: VERSION_PROTOCOLE,
-        capabilities: { tools: { listChanged: false } },
+        capabilities: { tools: { listChanged: false }, resources: {}, prompts: {} },
         serverInfo: { name: "sillage", version: "0.1.0" },
         instructions:
           "Sillage pilote une recherche d'alternance/emploi. Commence par sillage_tableau. N'invente jamais un contact : chaque signal et chaque e-mail doivent être sourcés.",
@@ -58,6 +60,22 @@ export async function traiter(req: Requete, ctx: Contexte) {
       } catch (e) {
         return ok(id, { isError: true, content: [{ type: "text", text: (e as Error).message }] });
       }
+    }
+    case "resources/list":
+      return ok(id, { resources: await listerRessources(ctx.depot) });
+    case "resources/templates/list":
+      return ok(id, { resourceTemplates: MODELES_RESSOURCES });
+    case "resources/read": {
+      const uri = String(req.params?.uri ?? "");
+      const contenu = await lireRessource(uri, ctx.depot);
+      return contenu ? ok(id, { contents: [contenu] }) : erreur(id, -32002, `Ressource inconnue : ${uri}`);
+    }
+    case "prompts/list":
+      return ok(id, { prompts: listerInvites() });
+    case "prompts/get": {
+      const nom = String(req.params?.name ?? "");
+      const invite = composerInvite(nom, (req.params?.arguments ?? {}) as Record<string, string>, ctx.maintenant().slice(0, 10));
+      return invite ? ok(id, invite) : erreur(id, -32602, `Invite inconnue : ${nom}`);
     }
     default:
       return erreur(id, -32601, `Méthode inconnue : ${req.method}`);
