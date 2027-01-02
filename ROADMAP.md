@@ -80,6 +80,6 @@ Une tâche = un commit utile. La routine quotidienne prend la première case non
   - [x] Règle pure `src/domaine/webhook.ts` : adresse publique en https seulement (ni IP, ni nom interne), message JSON ou Slack
   - [ ] Adresse conservée par espace + envoi après `avancer`
     - [x] Adresse conservée dans les réglages de l'espace (`src/store/webhook.ts` : enregistrer avec vérification, lire, supprimer), hors sauvegarde
-    - [ ] Service d'envoi : `fetch` injecté, sans suivre les redirections, délai maximal, refus d'un domaine public qui pointe vers une IP privée, jamais d'exception (le changement d'étape n'est pas bloqué)
+    - [x] Service d'envoi (`src/store/webhook-envoi.ts`, `estAdressePrivee` dans le domaine) : `fetch` injecté, sans suivre les redirections, délai maximal, refus d'un domaine public qui pointe vers une IP privée, jamais d'exception (le changement d'étape n'est pas bloqué)
     - [ ] Appel après `avancer` (interface, MCP, réponses)
   - [ ] Bloc « Webhook » dans Intégrations : enregistrer, tester, supprimer

@@ -41,3 +41,39 @@ export function messageEtape(c: ChangementEtape, format: FormatWebhook) {
   if (format === "slack") return { text: `*${echapper(c.entreprise)}* : ${LIBELLES[c.de]} → ${LIBELLES[c.vers]}` };
   return { type: "candidature.etape" as const, entreprise: c.entreprise, de: c.de, vers: c.vers, le: c.le };
 }
+
+/**
+ * Vrai si l'adresse IP (v4 ou v6) n'est pas routable publiquement : boucle locale,
+ * réseaux privés, lien local (dont les métadonnées cloud 169.254.169.254), multicast…
+ * Une adresse illisible est refusée par prudence.
+ */
+export function estAdressePrivee(ip: string): boolean {
+  const v4 = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (v4) {
+    const [a, b, c] = [Number(v4[1]), Number(v4[2]), Number(v4[3])];
+    if (v4.slice(1).some((n) => Number(n) > 255)) return true;
+    return (
+      a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0 && c === 0) ||
+      (a === 198 && (b === 18 || b === 19))
+    );
+  }
+  const v6 = ip.toLowerCase();
+  if (!v6.includes(":") || !/^[0-9a-f:.]+$/.test(v6)) return true;
+  const mappee = v6.match(/^::ffff:(.+)$/);
+  if (mappee) {
+    const reste = mappee[1];
+    if (reste.includes(".")) return estAdressePrivee(reste);
+    const h = reste.split(":");
+    if (h.length !== 2) return true;
+    const [x, y] = h.map((p) => parseInt(p, 16));
+    return estAdressePrivee(`${x >> 8}.${x & 255}.${y >> 8}.${y & 255}`);
+  }
+  if (v6 === "::" || v6 === "::1") return true;
+  const premier = parseInt(v6.split(":")[0] || "0", 16);
+  return (premier & 0xfe00) === 0xfc00 || (premier & 0xffc0) === 0xfe80 || (premier & 0xff00) === 0xff00;
+}
